@@ -48,6 +48,7 @@ class SavedDesign extends Model
     {
         $quote = \json_decode((string) ($row['quote'] ?? ''), true);
         $row['watts'] = (int) ($quote['watts'] ?? 0);
+        $row['vehicle'] = (string) ($quote['vehicle'] ?? '');
         $row['reference'] = 'SB-' . \str_pad((string) $row['id'], 5, '0', STR_PAD_LEFT);
 
         return $row;

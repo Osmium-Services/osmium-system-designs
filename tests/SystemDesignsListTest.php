@@ -23,7 +23,8 @@ final class SystemDesignsListTest extends TestCase
 
     public function test_a_row_gets_its_reference_and_watts_from_the_saved_quote(): void
     {
-        $row = SavedDesign::present(['id' => 7, 'quote' => '{"watts":320}']);
+        $row = SavedDesign::present(['id' => 7, 'quote' => '{"watts":320,"vehicle":"Ford Transit"}']);
+        $this->assertSame('Ford Transit', $row['vehicle']);
 
         $this->assertSame('SB-00007', $row['reference']);
         $this->assertSame(320, $row['watts']);

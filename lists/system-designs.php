@@ -16,7 +16,7 @@ return [
         'emptyText' => 'No system designs yet',
         'columns' => [
             ['key' => 'reference', 'label' => 'Reference', 'type' => 'text', 'nowrap' => true],
-            ['key' => 'name', 'label' => 'Name', 'type' => 'text', 'fill' => true],
+            ['key' => 'name', 'label' => 'Name', 'type' => 'text', 'nowrap' => true],
             [
                 'key' => 'email',
                 'label' => 'Contact',
@@ -29,6 +29,7 @@ return [
                     return '<a href="mailto:' . $email . '">' . $email . '</a><br><small class="text-muted">' . $phone . '</small>';
                 },
             ],
+            ['key' => 'vehicle', 'label' => 'Vehicle', 'type' => 'text', 'fill' => true],
             ['key' => 'watts', 'label' => 'Watts', 'type' => 'text', 'nowrap' => true],
             [
                 'key' => 'total',

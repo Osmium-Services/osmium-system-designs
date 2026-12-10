@@ -6,11 +6,11 @@ This service only lists. It does not create the table, the planner, the emails o
 
 ## What it does
 
-Newest first: reference, name, contact (email link and phone), watts, estimate, a link to the PDF report and when it was submitted. The list searches, sorts and pages like the other admin lists. It does not edit or delete.
+Newest first: reference, name, contact (email link and phone), vehicle, watts, estimate, a link to the PDF report and when it was submitted. The list searches, sorts and pages like the other admin lists. It does not edit or delete.
 
 ## What the site must have
 
-A `system_designs` table (with its table prefix) holding `id`, `token`, `name`, `email`, `phone`, `notes`, `quote` (JSON with `watts`), `total` and `created_at`, and a report at `/api/system-builder/report/<token>/`.
+A `system_designs` table (with its table prefix) holding `id`, `token`, `name`, `email`, `phone`, `notes`, `quote` (JSON with `watts` and `vehicle`), `total` and `created_at`, and a report at `/api/system-builder/report/<token>/`.
 
 ## Install
 
