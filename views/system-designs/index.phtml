@@ -1,0 +1,19 @@
+<?php
+
+use Osmium\Modules\Admin\Core\ListView;
+
+$listContext = [
+    'adminUrl' => $adminUrl,
+];
+?>
+<h4 class="py-3 mb-4">
+    System Designs
+</h4>
+
+<?php if (!$admin['isReady']): ?>
+    <div class="alert alert-warning">This site has no system designs table, so there is nothing to list.</div>
+<?php else: ?>
+    <?= ListView::render($admin['lists']['designs'], $admin['systemDesigns'], $listContext) ?>
+
+    <script src="/assets/admin/js/list-view.js<?= $adminAssetVersion('/assets/admin/js/list-view.js') ?>"></script>
+<?php endif; ?>

@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Designs sent from the site's planner, rendered by Osmium\Modules\Admin\Core\ListView. Read only: each row links to
+ * the PDF report the site builds for it.
+ */
+return [
+    'designs' => [
+        'id' => 'system-designs',
+        'title' => 'System Designs',
+        'icon' => 'bx-ruler',
+        'noun' => ['design', 'designs'],
+        'order' => null,
+        'emptyText' => 'No system designs yet',
+        'columns' => [
+            ['key' => 'reference', 'label' => 'Reference', 'type' => 'text', 'nowrap' => true],
+            ['key' => 'name', 'label' => 'Name', 'type' => 'text', 'fill' => true],
+            [
+                'key' => 'email',
+                'label' => 'Contact',
+                'type' => 'html',
+                'nowrap' => true,
+                'render' => function (array $row, array $context): string {
+                    $email = \htmlspecialchars((string) ($row['email'] ?? ''));
+                    $phone = \htmlspecialchars((string) ($row['phone'] ?? ''));
+
+                    return '<a href="mailto:' . $email . '">' . $email . '</a><br><small class="text-muted">' . $phone . '</small>';
+                },
+            ],
+            ['key' => 'watts', 'label' => 'Watts', 'type' => 'text', 'nowrap' => true],
+            [
+                'key' => 'total',
+                'label' => 'Estimate',
+                'type' => 'text',
+                'nowrap' => true,
+                'format' => fn(string $value): string => '£' . \number_format((float) $value, 2),
+            ],
+            [
+                'key' => 'token',
+                'label' => 'Report',
+                'type' => 'html',
+                'nowrap' => true,
+                'render' => function (array $row, array $context): string {
+                    $link = '/api/system-builder/report/' . \rawurlencode((string) ($row['token'] ?? '')) . '/';
+
+                    return '<a href="' . $link . '" target="_blank" rel="noopener">PDF</a>';
+                },
+            ],
+            [
+                'key' => 'created_at',
+                'label' => 'Submitted',
+                'type' => 'text',
+                'small' => true,
+                'nowrap' => true,
+                'sortKey' => 'created_at',
+                'format' => fn(string $value): string => \date('j M Y, g:ia', \strtotime($value)),
+            ],
+        ],
+    ],
+];
