@@ -56,7 +56,7 @@ return [
                 'small' => true,
                 'nowrap' => true,
                 'sortKey' => 'created_at',
-                'format' => fn(string $value): string => \date('j M Y, g:ia', \strtotime($value)),
+                'format' => fn(string $value): string => \date('j M Y, g:ia', (\strtotime($value) ?: 0)),
             ],
         ],
     ],
