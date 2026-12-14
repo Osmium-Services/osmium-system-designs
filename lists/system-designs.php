@@ -50,6 +50,17 @@ return [
                 },
             ],
             [
+                'key' => 'id',
+                'label' => 'Live',
+                'type' => 'html',
+                'nowrap' => true,
+                'render' => function (array $row, array $context): string {
+                    if (empty($context['liveReady'])) return '';
+
+                    return '<button type="button" class="btn btn-sm btn-outline-primary" data-live-design="' . (int) ($row['id'] ?? 0) . '">Start live session</button>';
+                },
+            ],
+            [
                 'key' => 'created_at',
                 'label' => 'Submitted',
                 'type' => 'text',

@@ -33,15 +33,27 @@ class LiveSession
         return (int) ($found['n'] ?? 0) > 0;
     }
 
-    /** @return array{id: int, viewerToken: string, editorToken: string} */
-    public function create(string $label): array
+    /**
+     * Starts a session for one saved design: named for its customer and, when the design kept its layout, opened on it.
+     *
+     * @return array{id: int, viewerToken: string, editorToken: string}|null null when there is no such design
+     */
+    public function createFromDesign(int $designId): ?array
     {
+        $designs = $this->database->tablePrefix() . 'system_designs';
+        $row = $this->database->prepare(
+            sql: "SELECT name, layout FROM {$designs} WHERE id = :id",
+            bindings: [':id' => $designId],
+        )->single();
+        if (!$row) return null;
+
         $viewer = \bin2hex(\random_bytes(16));
         $editor = \bin2hex(\random_bytes(16));
+        $layout = $row['layout'] === null || $row['layout'] === '' ? null : (string) $row['layout'];
         $this->database->prepare(
-            sql: 'INSERT INTO ' . $this->table() . ' (viewer_token, editor_token, label, expires_at)
-                  VALUES (:viewer, :editor, :label, DATE_ADD(NOW(), INTERVAL ' . self::HOURS . ' HOUR))',
-            bindings: [':viewer' => $viewer, ':editor' => $editor, ':label' => \mb_substr(\trim($label), 0, 100)],
+            sql: 'INSERT INTO ' . $this->table() . ' (viewer_token, editor_token, label, design, rev, expires_at)
+                  VALUES (:viewer, :editor, :label, :design, :rev, DATE_ADD(NOW(), INTERVAL ' . self::HOURS . ' HOUR))',
+            bindings: [':viewer' => $viewer, ':editor' => $editor, ':label' => \mb_substr((string) $row['name'], 0, 100), ':design' => $layout, ':rev' => $layout === null ? 0 : 1],
         );
         $this->database->execute();
 

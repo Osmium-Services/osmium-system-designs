@@ -2,8 +2,7 @@
 (function () {
     const config = window.OsmiumSystemDesigns;
     const box = document.getElementById('liveSessions');
-    const start = document.getElementById('liveStart');
-    if (!config || !box || !start) return;
+    if (!config || !box) return;
 
     const body = box.querySelector('tbody');
     const link = (param, token) => location.origin + '/system-builder/?' + param + '=' + token;
@@ -77,15 +76,18 @@
 
     body.querySelectorAll('tr').forEach(fill);
 
-    start.addEventListener('click', async () => {
-        start.disabled = true;
+    // one button on each saved design: the session is named for its customer and opens on the design's layout
+    document.addEventListener('click', async (event) => {
+        const button = event.target.closest('[data-live-design]');
+        if (!button) return;
+        button.disabled = true;
         try {
-            const result = await call({ action: 'start', label: document.getElementById('liveLabel').value });
+            const result = await call({ action: 'start', designId: button.dataset.liveDesign });
             if (!result.success) throw new Error(result.error || 'Failed');
             window.location.reload(); // the saved row carries the id that ends it
         } catch (error) {
-            start.disabled = false;
-            start.textContent = 'Could not start, try again';
+            button.disabled = false;
+            button.textContent = 'Could not start, try again';
         }
     });
 })();

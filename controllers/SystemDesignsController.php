@@ -51,7 +51,8 @@ class SystemDesignsController extends AdminController
 
         $action = $input['action'] ?? '';
         if ($action === 'start') {
-            $session = $live->create((string) ($input['label'] ?? ''));
+            $session = $live->createFromDesign((int) ($input['designId'] ?? 0));
+            if ($session === null) $this->admin->jsonError('That design was not found.');
             $this->admin->jsonSuccess(['success' => true, 'viewerToken' => $session['viewerToken'], 'editorToken' => $session['editorToken']]);
         }
         if ($action === 'end' && (int) ($input['id'] ?? 0) > 0) {

@@ -4,17 +4,10 @@ use Osmium\Modules\Admin\Core\ListView;
 
 $listContext = [
     'adminUrl' => $adminUrl,
+    'liveReady' => $admin['liveReady'],
 ];
 ?>
-<div class="d-flex justify-content-between align-items-center py-3 mb-4">
-    <h4 class="mb-0">System Designs</h4>
-    <?php if ($admin['liveReady']): ?>
-        <div class="d-flex gap-2">
-            <input type="text" class="form-control" id="liveLabel" maxlength="100" placeholder="Customer name (optional)" aria-label="Who the live session is for">
-            <button type="button" class="btn btn-primary text-nowrap" id="liveStart"><i class="bx bx-broadcast me-1"></i> Start live session</button>
-        </div>
-    <?php endif; ?>
-</div>
+<h4 class="py-3 mb-4">System Designs</h4>
 
 <?php if ($admin['liveReady']): ?>
     <div class="card mb-4" id="liveSessions"<?= $admin['liveSessions'] ? '' : ' hidden' ?>>
