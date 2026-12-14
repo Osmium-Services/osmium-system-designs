@@ -51,9 +51,9 @@ class LiveSession
         $editor = \bin2hex(\random_bytes(16));
         $layout = $row['layout'] === null || $row['layout'] === '' ? null : (string) $row['layout'];
         $this->database->prepare(
-            sql: 'INSERT INTO ' . $this->table() . ' (viewer_token, editor_token, label, design, rev, expires_at)
-                  VALUES (:viewer, :editor, :label, :design, :rev, DATE_ADD(NOW(), INTERVAL ' . self::HOURS . ' HOUR))',
-            bindings: [':viewer' => $viewer, ':editor' => $editor, ':label' => \mb_substr((string) $row['name'], 0, 100), ':design' => $layout, ':rev' => $layout === null ? 0 : 1],
+            sql: 'INSERT INTO ' . $this->table() . ' (viewer_token, editor_token, label, design_id, design, rev, expires_at)
+                  VALUES (:viewer, :editor, :label, :designId, :design, :rev, DATE_ADD(NOW(), INTERVAL ' . self::HOURS . ' HOUR))',
+            bindings: [':viewer' => $viewer, ':editor' => $editor, ':label' => \mb_substr((string) $row['name'], 0, 100), ':designId' => $designId, ':design' => $layout, ':rev' => $layout === null ? 0 : 1],
         );
         $this->database->execute();
 
