@@ -6,13 +6,15 @@ namespace Osmium\Services\SystemDesigns\Controllers;
 
 use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Modules\Admin\Core\AdminController;
+use Osmium\Services\SystemDesigns\Models\LiveSession;
 use Osmium\Services\SystemDesigns\Models\SavedDesign;
 
 /**
  * System designs admin: the designs customers have sent from the site's planner. Read only.
  *
  * Routes:
- *   - index() → /admin/system-designs/
+ *   - index()  → /admin/system-designs/
+ *   - action() → /admin/system-designs/action/   (AJAX: start or end a live session)
  */
 class SystemDesignsController extends AdminController
 {
@@ -25,7 +27,39 @@ class SystemDesignsController extends AdminController
         $this->data['admin']['isReady'] = $isReady;
         $this->data['admin']['systemDesigns'] = $isReady ? $designs->listAll() : [];
 
+        $live = new LiveSession($this->database());
+        $liveReady = $live->isReady();
+        $this->data['admin']['liveReady'] = $liveReady;
+        $this->data['admin']['liveSessions'] = $liveReady ? $live->listOpen() : [];
+
         $this->setView('system-designs/index.phtml');
+    }
+
+    public function action(): void
+    {
+        \header('Content-Type: application/json');
+
+        $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
+        if (!$isPost) $this->admin->jsonError('Method not allowed');
+
+        $input = $this->admin->auth->getJsonInput();
+        $csrfValid = $this->admin->auth->validateCsrfJson($input);
+        if (!$csrfValid) $this->admin->jsonError('Invalid request token. Please refresh and try again.');
+
+        $live = new LiveSession($this->database());
+        if (!$live->isReady()) $this->admin->jsonError('This site has no live sessions table.');
+
+        $action = $input['action'] ?? '';
+        if ($action === 'start') {
+            $session = $live->create((string) ($input['label'] ?? ''));
+            $this->admin->jsonSuccess(['success' => true, 'viewerToken' => $session['viewerToken'], 'editorToken' => $session['editorToken']]);
+        }
+        if ($action === 'end' && (int) ($input['id'] ?? 0) > 0) {
+            $live->end((int) $input['id']);
+            $this->admin->jsonSuccess(['success' => true]);
+        }
+
+        $this->admin->jsonError('Unknown action');
     }
 
     private function database(): OsmiumPDO

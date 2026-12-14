@@ -1,8 +1,8 @@
 {
     "id": "osmium-system-designs",
     "name": "Osmium System Designs",
-    "version": "0.1.1",
-    "description": "Lists the system designs a site's planner has saved, each with its PDF report, under a System Designs item at the top of the admin sidebar",
+    "version": "0.2.0",
+    "description": "Lists the system designs a site's planner has saved, each with its PDF report, and starts live sessions where a customer watches a design update as the team works on it, under a System Designs item at the top of the admin sidebar",
     "category": "content",
     "author": {
         "name": "Gavin Cox"
@@ -38,10 +38,15 @@
                 "class": "Osmium\\Services\\SystemDesigns\\Controllers\\SystemDesignsController",
                 "method": "index",
                 "title": "System Designs"
+            },
+            "admin/system-designs/action": {
+                "controller": "controllers/SystemDesignsController.php",
+                "class": "Osmium\\Services\\SystemDesigns\\Controllers\\SystemDesignsController",
+                "method": "action"
             }
         }
     },
     "setup": {
-        "postInstallNote": "This service only lists designs: it does not create the system_designs table, the planner or the PDF reports. Those belong to the site. Without that table the page shows a notice and nothing else."
+        "postInstallNote": "This service lists designs and starts live sessions: it does not create the system_designs or system_live tables, the planner or the PDF reports. Those belong to the site. Without those tables the page shows a notice instead."
     }
 }

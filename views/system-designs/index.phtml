@@ -6,9 +6,30 @@ $listContext = [
     'adminUrl' => $adminUrl,
 ];
 ?>
-<h4 class="py-3 mb-4">
-    System Designs
-</h4>
+<div class="d-flex justify-content-between align-items-center py-3 mb-4">
+    <h4 class="mb-0">System Designs</h4>
+    <?php if ($admin['liveReady']): ?>
+        <button type="button" class="btn btn-primary" id="liveStart"><i class="bx bx-broadcast me-1"></i> Start live session</button>
+    <?php endif; ?>
+</div>
+
+<?php if ($admin['liveReady']): ?>
+    <div class="card mb-4" id="liveSessions"<?= $admin['liveSessions'] ? '' : ' hidden' ?>>
+        <h5 class="card-header">Live sessions</h5>
+        <div class="card-body">
+            <p class="text-muted small">Open the staff link to work on the planner. Send the customer link: they watch the design update as you work, and cannot change it. A session ends after <?= (int) \Osmium\Services\SystemDesigns\Models\LiveSession::HOURS ?> hours, or when you end it.</p>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <tbody>
+                        <?php foreach ($admin['liveSessions'] as $session): ?>
+                            <tr data-session="<?= (int) $session['id'] ?>" data-viewer="<?= \htmlspecialchars((string) $session['viewer_token']) ?>" data-editor="<?= \htmlspecialchars((string) $session['editor_token']) ?>"></tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
 
 <?php if (!$admin['isReady']): ?>
     <div class="alert alert-warning">This site has no system designs table, so there is nothing to list.</div>
@@ -16,4 +37,11 @@ $listContext = [
     <?= ListView::render($admin['lists']['designs'], $admin['systemDesigns'], $listContext) ?>
 
     <script src="/assets/admin/js/list-view.js<?= $adminAssetVersion('/assets/admin/js/list-view.js') ?>"></script>
+<?php endif; ?>
+
+<?php if ($admin['liveReady']): ?>
+    <script nonce="<?= $cspNonce ?? '' ?>">
+        window.OsmiumSystemDesigns = { actionUrl: adminBasePath + 'system-designs/action/' };
+    </script>
+    <script src="/assets/services/osmium-system-designs/live.js<?= $adminAssetVersion('/assets/services/osmium-system-designs/live.js') ?>"></script>
 <?php endif; ?>
