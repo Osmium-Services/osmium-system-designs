@@ -44,9 +44,12 @@ return [
                 'type' => 'html',
                 'nowrap' => true,
                 'render' => function (array $row, array $context): string {
-                    $link = '/api/system-builder/report/' . \rawurlencode((string) ($row['token'] ?? '')) . '/';
+                    $token = \rawurlencode((string) ($row['token'] ?? ''));
+                    $html = '<a href="/api/system-builder/report/' . $token . '/" target="_blank" rel="noopener">PDF</a>';
+                    // a revised design keeps what the customer first sent
+                    if (!empty($row['has_original'])) $html .= ' <span class="text-muted">&middot;</span> <a href="/api/system-builder/original/' . $token . '/" target="_blank" rel="noopener">Original</a>';
 
-                    return '<a href="' . $link . '" target="_blank" rel="noopener">PDF</a>';
+                    return $html;
                 },
             ],
             [

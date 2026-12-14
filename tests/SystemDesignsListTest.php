@@ -46,4 +46,14 @@ final class SystemDesignsListTest extends TestCase
         $this->assertStringNotContainsString('<script>', $cell);
         $this->assertStringContainsString('/api/system-builder/report/', $cell);
     }
+
+    public function test_a_revised_design_links_to_what_the_customer_first_sent(): void
+    {
+        $cell = $this->columns()['token']['render'](['token' => 'abc', 'has_original' => 1], []);
+        $this->assertStringContainsString('/api/system-builder/report/abc/', $cell);
+        $this->assertStringContainsString('/api/system-builder/original/abc/', $cell);
+
+        $untouched = $this->columns()['token']['render'](['token' => 'abc', 'has_original' => 0], []);
+        $this->assertStringNotContainsString('original', $untouched);
+    }
 }
