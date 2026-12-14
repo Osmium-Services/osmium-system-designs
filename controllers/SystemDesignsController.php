@@ -9,6 +9,7 @@ use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Core\Library\ReplyToMailer;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Services\SystemDesigns\Models\LiveSession;
+use Osmium\Services\SystemDesigns\Models\LiveSessionMail;
 use Osmium\Services\SystemDesigns\Models\SavedDesign;
 
 /**
@@ -73,14 +74,10 @@ class SystemDesignsController extends AdminController
         if ($customer === null || $customer['email'] === '') $this->admin->jsonError('This session has no customer email.');
 
         $config = $this->osmium->config;
-        $siteName = (string) $config->site->name;
         $link = \rtrim((string) $config->site->FQDN, '/') . '/system-builder/?watch=' . $customer['viewerToken'];
-        $h = fn (string $text): string => \htmlspecialchars($text, ENT_QUOTES);
-        $subject = "Watch your {$siteName} system design live";
-        $html = '<p>Hello ' . $h($customer['name']) . ',</p>'
-            . "<p>Here is your private link to watch your system design on screen while we talk it through. You can only watch: we make the changes, and you will see them as we go.</p>"
-            . '<p><a href="' . $h($link) . '"><strong>Watch your design live</strong></a></p>'
-            . '<p>The link stops working after ' . LiveSession::HOURS . ' hours.</p>';
+        $mail = LiveSessionMail::build(customerName: $customer['name'], link: $link, siteName: (string) $config->site->name);
+        $subject = $mail['subject'];
+        $html = $mail['html'];
 
         $companyEmail = (string) (($this->osmium->company()['email'] ?? '') ?: ($config->company->email ?? ''));
         $mailer = MailerFactory::make($config);
