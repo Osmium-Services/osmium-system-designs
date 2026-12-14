@@ -56,4 +56,17 @@ final class SystemDesignsListTest extends TestCase
         $untouched = $this->columns()['token']['render'](['token' => 'abc', 'has_original' => 0], []);
         $this->assertStringNotContainsString('original', $untouched);
     }
+
+    public function testDesignsCanBeDeletedAndRestoredFromTheBin(): void
+    {
+        $lists = require __DIR__ . '/../lists/system-designs.php';
+
+        $deleteAction = \array_values(\array_filter($lists['designs']['actions'], fn(array $a): bool => ($a['action'] ?? '') === 'delete'));
+        $this->assertCount(1, $deleteAction);
+        $this->assertSame('system-designs/action/', $lists['designs']['endpoint']);
+
+        $binActions = \array_column($lists['deleted']['actions'], 'action');
+        $this->assertSame(['restore', 'permanently_delete'], $binActions);
+        $this->assertSame('system-designs/action/', $lists['deleted']['endpoint']);
+    }
 }

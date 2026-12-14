@@ -13,7 +13,7 @@ use Osmium\Services\SystemDesigns\Models\LiveSessionMail;
 use Osmium\Services\SystemDesigns\Models\SavedDesign;
 
 /**
- * System designs admin: the designs customers have sent from the site's planner. Read only.
+ * System designs admin: the designs customers have sent from the site's planner. Each can be deleted and restored.
  *
  * Routes:
  *   - index()  → /admin/system-designs/
@@ -29,6 +29,8 @@ class SystemDesignsController extends AdminController
         $this->data['admin']['lists'] = require __DIR__ . '/../lists/system-designs.php';
         $this->data['admin']['isReady'] = $isReady;
         $this->data['admin']['systemDesigns'] = $isReady ? $designs->listAll() : [];
+        $this->data['admin']['deletedDesigns'] = $isReady ? $designs->listDeleted() : [];
+        $this->data['admin']['isAdmin'] = $this->isAdmin();
 
         $live = new LiveSession($this->database());
         $liveReady = $live->isReady();
@@ -50,9 +52,11 @@ class SystemDesignsController extends AdminController
         if (!$csrfValid) $this->admin->jsonError('Invalid request token. Please refresh and try again.');
 
         $live = new LiveSession($this->database());
+        $action = $input['action'] ?? '';
+        $designId = (int) ($input['id'] ?? 0);
+        if ($action === 'delete' || $action === 'restore' || $action === 'permanently_delete') $this->changeDesign($live, $action, $designId);
         if (!$live->isReady()) $this->admin->jsonError('This site has no live sessions table.');
 
-        $action = $input['action'] ?? '';
         if ($action === 'start') {
             $session = $live->createFromDesign((int) ($input['designId'] ?? 0));
             if ($session === null) $this->admin->jsonError('That design was not found.');
@@ -65,6 +69,31 @@ class SystemDesignsController extends AdminController
         }
 
         $this->admin->jsonError('Unknown action');
+    }
+
+    /** Delete, restore or permanently delete a design. Answers JSON and stops. */
+    private function changeDesign(LiveSession $live, string $action, int $id): void
+    {
+        $designs = new SavedDesign($this->database());
+        $design = $designs->getById($id);
+        if ($design === null) $this->admin->jsonError('That design was not found.');
+        $isDeleted = $design['deleted_at'] !== null;
+        $liveReady = $live->isReady();
+
+        if ($action === 'delete') {
+            if ($isDeleted) $this->admin->jsonError('That design is already deleted.');
+            $designs->softDelete($id);
+            if ($liveReady) $live->endForDesign($id); // nobody can keep working on, or watching, a deleted design
+        } elseif ($action === 'restore') {
+            if (!$isDeleted) $this->admin->jsonError('That design is not deleted.');
+            $designs->restore($id);
+        } else {
+            if (!$this->isAdmin()) $this->admin->jsonError('Permission denied');
+            if (!$isDeleted) $this->admin->jsonError('Only a deleted design can be permanently deleted.');
+            if ($liveReady) $live->removeForDesign($id);
+            $designs->permanentlyDelete($id);
+        }
+        $this->admin->jsonSuccess(['success' => true]);
     }
 
     /** Emails the customer the link to watch their design. Answers JSON and stops. */

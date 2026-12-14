@@ -5,6 +5,7 @@ use Osmium\Modules\Admin\Core\ListView;
 $listContext = [
     'adminUrl' => $adminUrl,
     'liveReady' => $admin['liveReady'],
+    'isAdmin' => $admin['isAdmin'],
 ];
 ?>
 <h4 class="py-3 mb-4">System Designs</h4>
@@ -31,6 +32,7 @@ $listContext = [
     <div class="alert alert-warning">This site has no system designs table, so there is nothing to list.</div>
 <?php else: ?>
     <?= ListView::render($admin['lists']['designs'], $admin['systemDesigns'], $listContext) ?>
+    <?= ListView::render($admin['lists']['deleted'], $admin['deletedDesigns'], $listContext) ?>
 
     <script src="/assets/admin/js/list-view.js<?= $adminAssetVersion('/assets/admin/js/list-view.js') ?>"></script>
 <?php endif; ?>

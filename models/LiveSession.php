@@ -103,4 +103,21 @@ class LiveSession
         );
         $this->database->execute();
     }
+
+    /** Ends every open session on a design, so a deleted design cannot be worked on or watched. */
+    public function endForDesign(int $designId): void
+    {
+        $this->database->prepare(
+            sql: 'UPDATE ' . $this->table() . ' SET ended_at = NOW() WHERE design_id = :id AND ended_at IS NULL',
+            bindings: [':id' => $designId],
+        );
+        $this->database->execute();
+    }
+
+    /** Removes a design's sessions along with the design. */
+    public function removeForDesign(int $designId): void
+    {
+        $this->database->prepare(sql: 'DELETE FROM ' . $this->table() . ' WHERE design_id = :id', bindings: [':id' => $designId]);
+        $this->database->execute();
+    }
 }
