@@ -18,7 +18,7 @@ $listContext = [
                 <table class="table align-middle mb-0">
                     <tbody>
                         <?php foreach ($admin['liveSessions'] as $session): ?>
-                            <tr data-session="<?= (int) $session['id'] ?>" data-viewer="<?= \htmlspecialchars((string) $session['viewer_token']) ?>" data-editor="<?= \htmlspecialchars((string) $session['editor_token']) ?>" data-label="<?= \htmlspecialchars((string) $session['label']) ?>" data-started="<?= \htmlspecialchars(\date('j M, g:ia', \strtotime((string) $session['created_at']) ?: 0)) ?>"></tr>
+                            <tr data-session="<?= (int) $session['id'] ?>" data-viewer="<?= \htmlspecialchars((string) $session['viewer_token']) ?>" data-editor="<?= \htmlspecialchars((string) $session['editor_token']) ?>" data-label="<?= \htmlspecialchars((string) $session['label']) ?>" data-email="<?= \htmlspecialchars((string) ($session['customer_email'] ?? '')) ?>" data-started="<?= \htmlspecialchars(\date('j M, g:ia', \strtotime((string) $session['created_at']) ?: 0)) ?>"></tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>

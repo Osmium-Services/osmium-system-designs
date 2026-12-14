@@ -12,7 +12,7 @@ return [
         'title' => 'System Designs',
         'icon' => 'bx-ruler',
         'noun' => ['design', 'designs'],
-        'order' => null,
+        'order' => [8, 'desc'], // Submitted, newest first
         'emptyText' => 'No system designs yet',
         'columns' => [
             ['key' => 'reference', 'label' => 'Reference', 'type' => 'text', 'nowrap' => true],

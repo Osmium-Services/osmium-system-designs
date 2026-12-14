@@ -70,6 +70,25 @@
             row.remove();
             if (!body.children.length) box.hidden = true;
         });
+        if (row.dataset.email) {
+            const email = document.createElement('button');
+            email.type = 'button';
+            email.className = 'btn btn-sm btn-outline-primary me-1';
+            email.textContent = 'Email customer link';
+            email.title = 'Email the customer link to ' + row.dataset.email;
+            email.addEventListener('click', async () => {
+                email.disabled = true;
+                email.textContent = 'Sending…';
+                try {
+                    const result = await call({ action: 'email', id: row.dataset.session });
+                    email.textContent = result.success ? 'Emailed to ' + result.email : (result.error || 'Could not send');
+                } catch (error) {
+                    email.textContent = 'Could not send';
+                }
+                setTimeout(() => { email.disabled = false; email.textContent = 'Email customer link'; }, 4000);
+            });
+            actions.append(email);
+        }
         actions.append(open, end);
         row.replaceChildren(cell, actions);
     }

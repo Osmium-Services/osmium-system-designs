@@ -60,14 +60,39 @@ class LiveSession
         return ['id' => (int) $this->database->lastInsertId(), 'viewerToken' => $viewer, 'editorToken' => $editor];
     }
 
-    /** @return array<int, array<string, mixed>> Sessions still open, newest first */
+    /**
+     * Sessions still open, newest first, each with the email and name of the customer whose saved design it was started
+     * from (empty for a session without one).
+     *
+     * @return array<int, array<string, mixed>>
+     */
     public function listOpen(): array
     {
+        $designs = $this->database->tablePrefix() . 'system_designs';
+
         return $this->database->prepare(
-            sql: 'SELECT id, viewer_token, editor_token, label, rev, created_at, expires_at FROM ' . $this->table()
-                . ' WHERE ended_at IS NULL AND expires_at > NOW() ORDER BY created_at DESC, id DESC',
+            sql: 'SELECT s.id, s.viewer_token, s.editor_token, s.label, s.rev, s.created_at, s.expires_at, d.email AS customer_email'
+                . ' FROM ' . $this->table() . " s LEFT JOIN {$designs} d ON d.id = s.design_id"
+                . ' WHERE s.ended_at IS NULL AND s.expires_at > NOW() ORDER BY s.created_at DESC, s.id DESC',
             bindings: [],
         )->resultset();
+    }
+
+    /**
+     * The viewer token and the customer's name and email for an open session started from a saved design.
+     *
+     * @return array{viewerToken: string, name: string, email: string}|null
+     */
+    public function customerLink(int $id): ?array
+    {
+        $designs = $this->database->tablePrefix() . 'system_designs';
+        $row = $this->database->prepare(
+            sql: 'SELECT s.viewer_token, d.name, d.email FROM ' . $this->table() . " s JOIN {$designs} d ON d.id = s.design_id"
+                . ' WHERE s.id = :id AND s.ended_at IS NULL AND s.expires_at > NOW()',
+            bindings: [':id' => $id],
+        )->single();
+
+        return $row ? ['viewerToken' => (string) $row['viewer_token'], 'name' => (string) $row['name'], 'email' => (string) $row['email']] : null;
     }
 
     public function end(int $id): void
