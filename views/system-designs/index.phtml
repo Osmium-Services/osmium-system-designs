@@ -9,7 +9,10 @@ $listContext = [
 <div class="d-flex justify-content-between align-items-center py-3 mb-4">
     <h4 class="mb-0">System Designs</h4>
     <?php if ($admin['liveReady']): ?>
-        <button type="button" class="btn btn-primary" id="liveStart"><i class="bx bx-broadcast me-1"></i> Start live session</button>
+        <div class="d-flex gap-2">
+            <input type="text" class="form-control" id="liveLabel" maxlength="100" placeholder="Customer name (optional)" aria-label="Who the live session is for">
+            <button type="button" class="btn btn-primary text-nowrap" id="liveStart"><i class="bx bx-broadcast me-1"></i> Start live session</button>
+        </div>
     <?php endif; ?>
 </div>
 
@@ -22,7 +25,7 @@ $listContext = [
                 <table class="table align-middle mb-0">
                     <tbody>
                         <?php foreach ($admin['liveSessions'] as $session): ?>
-                            <tr data-session="<?= (int) $session['id'] ?>" data-viewer="<?= \htmlspecialchars((string) $session['viewer_token']) ?>" data-editor="<?= \htmlspecialchars((string) $session['editor_token']) ?>"></tr>
+                            <tr data-session="<?= (int) $session['id'] ?>" data-viewer="<?= \htmlspecialchars((string) $session['viewer_token']) ?>" data-editor="<?= \htmlspecialchars((string) $session['editor_token']) ?>" data-label="<?= \htmlspecialchars((string) $session['label']) ?>" data-started="<?= \htmlspecialchars(\date('j M, g:ia', \strtotime((string) $session['created_at']) ?: 0)) ?>"></tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>

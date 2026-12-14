@@ -43,7 +43,15 @@
 
     function fill(row) {
         const cell = document.createElement('td');
-        cell.append(field('Customer', link('watch', row.dataset.viewer)), field('Staff', link('live', row.dataset.editor)));
+        const title = document.createElement('div');
+        title.className = 'mb-2';
+        const name = document.createElement('strong');
+        name.textContent = row.dataset.label || 'No name';
+        const started = document.createElement('small');
+        started.className = 'text-muted ms-2';
+        started.textContent = 'Started ' + row.dataset.started;
+        title.append(name, started);
+        cell.append(title, field('Customer', link('watch', row.dataset.viewer)), field('Staff', link('live', row.dataset.editor)));
         const actions = document.createElement('td');
         actions.className = 'text-end text-nowrap';
         const open = document.createElement('a');
@@ -72,7 +80,7 @@
     start.addEventListener('click', async () => {
         start.disabled = true;
         try {
-            const result = await call({ action: 'start', label: '' });
+            const result = await call({ action: 'start', label: document.getElementById('liveLabel').value });
             if (!result.success) throw new Error(result.error || 'Failed');
             window.location.reload(); // the saved row carries the id that ends it
         } catch (error) {

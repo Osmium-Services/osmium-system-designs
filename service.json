@@ -1,7 +1,7 @@
 {
     "id": "osmium-system-designs",
     "name": "Osmium System Designs",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Lists the system designs a site's planner has saved, each with its PDF report, and starts live sessions where a customer watches a design update as the team works on it, under a System Designs item at the top of the admin sidebar",
     "category": "content",
     "author": {
